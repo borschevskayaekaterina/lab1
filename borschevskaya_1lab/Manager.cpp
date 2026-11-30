@@ -1,7 +1,5 @@
 #include "Manager.h"
-#include "Utils.h"
-#include "ShortestPath.h"
-#include "MaxFlow.h" 
+#include "Utils.h" 
 #include <iostream>
 #include <fstream>
 #include <vector>
@@ -220,12 +218,12 @@ void Manager::shortestPath() {
     if (stations.empty()) { cout << "Нет КС.\n"; return; }
     int start = readInt("Введите ID начальной КС: ");
     int end = readInt("Введите ID конечной КС: ");
-    ShortestPath::find(network.getGraph(), stations, pipes, start, end);
+    network.findShortestPath(start, end); 
 }
 
 void Manager::maxFlow() {
     if (stations.empty()) { cout << "Нет КС.\n"; return; }
     int source = readInt("Введите ID КС (источник): ");
     int sink = readInt("Введите ID КС (сток): ");
-    MaxFlow::find(network.getGraph(), stations, pipes, source, sink);
+    network.calculateMaxFlow(source, sink); 
 }
