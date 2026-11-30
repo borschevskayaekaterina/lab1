@@ -1,3 +1,5 @@
+#include <cmath>
+#include <limits>
 #include "Pipe.h"
 #include "Utils.h"
 
@@ -14,6 +16,10 @@ bool Pipe::isBusyPipe() const { return isBusy; }
 void Pipe::setBusy(bool busy) { isBusy = busy; }
 void Pipe::setDiameter(int diam) { diameter = diam; }
 void Pipe::setName(const string& n) { name = n; }
+bool Pipe::isRepairing() const { return repairing; }
+void Pipe::setRepairing(bool newRepairing) { repairing = newRepairing; }
+void Pipe::setLength(double len) { length = len; }
+double Pipe::getLength() const { return length; }
 
 void Pipe::input() {
     cout << "¬ведите название трубы: ";
@@ -60,4 +66,17 @@ istream& operator>>(istream& in, Pipe& p) {
     in.ignore(10000, '\n');
     p.updateNextId();
     return in;
+}
+
+long long Pipe::getCapacity() const {
+    if (repairing) return 0;
+    double d_m = diameter / 1000.0;
+    double l_m = length * 1000.0;
+    if (l_m <= 0) return 0;
+    return static_cast<long long>(std::sqrt(std::pow(d_m, 5) / l_m) * 1000000.0);
+}
+
+double Pipe::getWeight() const {
+    if (repairing) return std::numeric_limits<double>::infinity();
+    return length;
 }

@@ -4,23 +4,21 @@
 #include <string>
 #include "Pipe.h"
 #include "CompressorStation.h"
-
-struct Connection {
-    int fromStationId;
-    int toStationId;
-    int pipeId;
-};
+#include "Network.h"
 
 class Manager {
 private:
     std::unordered_map<int, Pipe> pipes;
     std::unordered_map<int, CompressorStation> stations;
-    std::vector<Connection> network; 
+    
+    Network network;
 
     std::vector<int> findPipes();
     std::vector<int> findStations();
 
 public:
+    Manager();
+
     void addPipe();
     void addStation();
     void viewAll();
@@ -32,4 +30,10 @@ public:
 
     void connectStations();
     void topologicalSort();
+
+    void viewNetwork();   
+    void manageNetwork();
+
+    void shortestPath();
+    void maxFlow();
 };

@@ -2,7 +2,6 @@
 #include <clocale>
 #include <fstream>
 #include <unordered_map>
-#include <vector>
 #include <chrono>
 #include <ctime>
 #include <windows.h>
@@ -47,7 +46,11 @@ int main()
             << "6. Сохранить в файл\n"
             << "7. Загрузить из файла\n"
             << "8. Соединить КС трубой (создать сеть)\n"   
-            << "9. Топологическая сортировка сети\n"           
+            << "9. Топологическая сортировка сети\n"
+            << "10. Просмотр всех соединений в сети\n"
+            << "11. Управление сетью (поиск и удаление)\n"
+            << "12. Найти кратчайший путь (Дейкстра)\n"       
+            << "13. Рассчитать максимальный поток (Форд-Фалкерсон)\n"
             << "0. Выход\n\n";
 
         int choice = readInt("Ваш выбор: ");
@@ -79,7 +82,11 @@ int main()
             break;
         }
         case 8: manager.connectStations(); break;   
-        case 9: manager.topologicalSort(); break;   
+        case 9: manager.topologicalSort(); break;  
+        case 10: manager.viewNetwork(); break;  
+        case 11: manager.manageNetwork(); break;
+        case 12: manager.shortestPath(); break;   
+        case 13: manager.maxFlow(); break;
         case 0:
             cout << "Выход\n";
             return 0;

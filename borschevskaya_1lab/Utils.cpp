@@ -77,6 +77,13 @@ double readDouble(const string& prompt) {
     }
 }
 
+string readLine(const string& prompt) {
+    string line;
+    cout << prompt;
+    getline(cin, line);
+    return line;
+}
+
 vector<int> findPipes(const unordered_map<int, Pipe>& pipes) {
     vector<int> foundIds;
     int choice = readInt("Искать по названию-1, по ремонту-2: ");

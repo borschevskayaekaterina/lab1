@@ -22,6 +22,9 @@ public:
     void setBusy(bool busy);
     void setDiameter(int diam);
     void setName(const std::string& n);
+    bool isRepairing() const;
+    void setRepairing(bool newRepairing);
+    void setLength(double len);
 
     void input();
     bool matchesName(const std::string& query) const;
@@ -29,4 +32,8 @@ public:
 
     friend std::ostream& operator<<(std::ostream& out, const Pipe& p);
     friend std::istream& operator>>(std::istream& in, Pipe& p);
+
+    double getLength() const;
+    long long getCapacity() const;
+    double getWeight() const;
 };

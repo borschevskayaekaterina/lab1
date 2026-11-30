@@ -141,6 +141,7 @@
   <ItemGroup>
     <ClCompile Include="CompressorStation.cpp" />
     <ClCompile Include="Manager.cpp" />
+    <ClCompile Include="Network.cpp" />
     <ClCompile Include="Pipe.cpp" />
     <ClCompile Include="Utils.cpp" />
     <ClCompile Include="main.cpp" />
@@ -148,6 +149,7 @@
   <ItemGroup>
     <ClInclude Include="CompressorStation.h" />
     <ClInclude Include="Manager.h" />
+    <ClInclude Include="Network.h" />
     <ClInclude Include="Pipe.h" />
     <ClInclude Include="Utils.h" />
   </ItemGroup>
