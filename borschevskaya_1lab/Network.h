@@ -1,33 +1,30 @@
 #pragma once
-#include <unordered_map>
 #include <iostream>
+#include <unordered_map>
+#include <vector>
 #include <fstream>
+#include <utility>
 #include "CompressorStation.h"
 #include "Pipe.h"
-#include "ShortestPath.h"
 
 class Network {
 private:
-    GraphType graph;
+    std::unordered_map<int, std::vector<std::pair<int, int>>> graph;
 
     std::unordered_map<int, CompressorStation>& stations;
     std::unordered_map<int, Pipe>& pipes;
 
 public:
-    Network(std::unordered_map<int, CompressorStation>& st,
-        std::unordered_map<int, Pipe>& pi);
+    Network(std::unordered_map<int, CompressorStation>& st, std::unordered_map<int, Pipe>& pi);
 
     void connectStations();
-    void topologicalSort() const;
-
-    void viewNetwork() const;      
-    void manageNetwork();          
-
+    void viewNetwork() const;
+    void manageNetwork();
     void saveToFile(std::ofstream& fout) const;
     void loadFromFile(std::ifstream& fin);
-
     void clear();
 
-    const GraphType& getGraph() const { return graph; }
+    void topologicalSort() const;
+    void findShortestPath(int startId, int endId) const;
+    void calculateMaxFlow(int sourceId, int sinkId) const;
 };
-
