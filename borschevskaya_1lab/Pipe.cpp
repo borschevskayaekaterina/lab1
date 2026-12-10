@@ -27,6 +27,11 @@ void Pipe::input() {
 
     length = readDouble("¬ведите длину (км): ");
 
+    while (length <= 0) {
+        cout << "ќшибка! ƒлина должна быть положительной.\n";
+        length = readDouble("¬ведите длину (км): ");
+    }
+
     while (true) {
         diameter = readInt("¬ведите диаметр (500, 700, 1000, 1400): ");
         if (diameter == 500 || diameter == 700 || diameter == 1000 || diameter == 1400) break;
@@ -68,13 +73,19 @@ istream& operator>>(istream& in, Pipe& p) {
     return in;
 }
 
+
 long long Pipe::getCapacity() const {
-    if (repairing) return 0;
+    if (repairing || length <= 0)
+        return 0;
+
     double d_m = diameter / 1000.0;
     double l_m = length * 1000.0;
-    if (l_m <= 0) return 0;
-    return static_cast<long long>(std::sqrt(std::pow(d_m, 5) / l_m) * 1000000.0);
+
+    double result = sqrt(pow(d_m, 5) / l_m) * 1000000.0;
+
+    return static_cast<long long>(result);
 }
+
 
 double Pipe::getWeight() const {
     if (repairing) return std::numeric_limits<double>::infinity();

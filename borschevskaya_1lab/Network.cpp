@@ -10,7 +10,14 @@ Network::Network(unordered_map<int, CompressorStation>& st, unordered_map<int, P
     : stations(st), pipes(pi) {
 }
 
-void Network::clear() { graph.clear(); }
+void Network::clear() {
+
+    graph.clear();
+
+    for (auto& pair : pipes) {
+        pair.second.setBusy(false);
+    }
+}
 
 void Network::connectStations() {
     if (stations.size() < 2) { cout << "Нужно минимум 2 КС.\n"; return; }
@@ -74,6 +81,18 @@ void Network::manageNetwork() {
     int fromId = readInt("Введите ID КС (вход): ");
     int toId = readInt("Введите ID КС (выход): ");
 
+    if (stations.find(fromId) == stations.end() ||
+        stations.find(toId) == stations.end()) {
+
+        cout << "КС не найдена.\n";
+        return;
+    }
+
+    if (graph.find(fromId) == graph.end()) {
+        cout << "Соединения не существует.\n";
+        return;
+    }
+
     auto& edges = graph[fromId];
     auto it = find_if(edges.begin(), edges.end(), [toId](const pair<int, int>& e) {
         return e.first == toId;
@@ -113,8 +132,13 @@ void Network::loadFromFile(ifstream& fin) {
             int toId, pipeId;
             fin >> toId >> pipeId;
             fin.ignore(10000, '\n');
-            if (pipes.find(pipeId) != pipes.end()) {
+            if (pipes.find(pipeId) != pipes.end() &&
+                stations.find(fromId) != stations.end() &&
+                stations.find(toId) != stations.end()) {
+
                 graph[fromId].push_back({ toId, pipeId });
+
+                pipes.at(pipeId).setBusy(true);
             }
         }
     }
@@ -156,42 +180,108 @@ void Network::topologicalSort() const {
     cout << "Конец\n";
 }
 
-void Network::findShortestPath(int startId, int endId) const {
-    unordered_map<int, double> dist;
-    for (const auto& pair : stations) dist[pair.first] = numeric_limits<double>::max();
-    dist[startId] = 0.0;
 
-    priority_queue<pair<double, int>, vector<pair<double, int>>, greater<pair<double, int>>> pq;
-    pq.push({ 0.0, startId });
+void Network::findShortestPath(int startId, int endId) const {
+
+    if (stations.find(startId) == stations.end() ||
+        stations.find(endId) == stations.end()) {
+
+        cout << "Ошибка! КС не найдена.\n";
+        return;
+    }
+
+    unordered_map<int, double> dist;
+    unordered_map<int, int> parent;
+
+    for (const auto& pair : stations) {
+        dist[pair.first] = numeric_limits<double>::max();
+    }
+
+    dist[startId] = 0;
+
+    priority_queue<pair<double, int>,vector<pair<double, int>>,greater<pair<double, int>>> pq;
+
+    pq.push({ 0, startId });
 
     while (!pq.empty()) {
-        double d = pq.top().first;
+
         int u = pq.top().second;
+        double d = pq.top().first;
         pq.pop();
 
-        if (d > dist[u]) continue;
+        if (d > dist[u])
+            continue;
 
-        if (graph.find(u) != graph.end()) {
-            for (const auto& edge : graph.at(u)) {
-                int v = edge.first;
-                int pipeId = edge.second;
-                double weight = pipes.at(pipeId).getWeight();
+        if (u == endId)
+            break;
 
-                if (weight == numeric_limits<double>::infinity()) continue;
+        if (graph.find(u) == graph.end())
+            continue;
 
-                if (dist[u] + weight < dist[v]) {
-                    dist[v] = dist[u] + weight;
-                    pq.push({ dist[v], v });
-                }
+        for (const auto& edge : graph.at(u)) {
+
+            int v = edge.first;
+            int pipeId = edge.second;
+
+            if (pipes.find(pipeId) == pipes.end())
+                continue;
+
+            double weight = pipes.at(pipeId).getWeight();
+
+            if (weight == numeric_limits<double>::infinity())
+                continue;
+
+            if (dist[u] + weight < dist[v]) {
+
+                dist[v] = dist[u] + weight;
+                parent[v] = u;
+
+                pq.push({ dist[v], v });
             }
         }
     }
 
-    if (dist[endId] == numeric_limits<double>::max()) cout << "Путь не найден.\n";
-    else cout << "Кратчайший путь: " << dist[endId] << " км.\n";
+    if (dist[endId] == numeric_limits<double>::max()) {
+        cout << "Путь не найден.\n";
+        return;
+    }
+
+    vector<int> path;
+
+    for (int v = endId; v != startId; v = parent[v]) {
+        path.push_back(v);
+    }
+
+    path.push_back(startId);
+
+    reverse(path.begin(), path.end());
+
+    cout << "\n=== Кратчайший путь ===\n";
+
+    for (int id : path) {
+        cout << stations.at(id).getName()
+            << " (ID: " << id << ") -> ";
+    }
+
+    cout << "Конец\n";
+
+    cout << "Общая длина: " << dist[endId] << " км.\n";
 }
 
+
 void Network::calculateMaxFlow(int sourceId, int sinkId) const {
+    if (stations.find(sourceId) == stations.end() ||
+        stations.find(sinkId) == stations.end()) {
+
+        cout << "Ошибка! КС не найдена.\n";
+        return;
+    }
+
+    if (sourceId == sinkId) {
+        cout << "Источник и сток должны быть разными КС.\n";
+        return;
+    }
+
     unordered_map<int, unordered_map<int, long long>> capacity;
     for (const auto& outEdge : graph) {
         int u = outEdge.first;
@@ -239,5 +329,5 @@ void Network::calculateMaxFlow(int sourceId, int sinkId) const {
         }
         maxFlow += pathFlow;
     }
-    cout << "Максимальный поток: " << maxFlow << " ед.\n";
+    cout << "Максимальный поток: " << maxFlow << "усл. ед.\n";
 }

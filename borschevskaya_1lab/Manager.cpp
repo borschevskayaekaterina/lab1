@@ -96,7 +96,20 @@ void Manager::managePipes() {
     for (int id : foundIds) {
         if (action == 1) { pipes.at(id).setRepairing(true); count++; }
         else if (action == 2) { pipes.at(id).setRepairing(false); count++; }
-        else if (action == 3) { pipes.erase(id); count++; }
+        else if (action == 3) {
+
+            if (pipes.at(id).isBusyPipe()) {
+
+                cout << "Нельзя удалить трубу! Она используется в сети.\n";
+
+            }
+            else {
+
+                pipes.erase(id);
+                count++;
+
+            }
+        }
     }
     cout << "Обработано труб: " << count << "\n";
     cerr << "Пакетное управление трубами. Обработано: " << count << "\n";
@@ -178,9 +191,9 @@ void Manager::loadFromFile(const string& filename) {
     ifstream fin(filename);
     if (!fin.is_open()) { cout << "Файл не найден\n"; return; }
 
+    network.clear();
     pipes.clear();
     stations.clear();
-    network.clear();
 
     int pCount;
     fin >> pCount;
